@@ -15,6 +15,8 @@ function startSijanMqtt() {
 
   client = mqtt.connect(brokerUrl, {
     clientId: `siapsiaga-web-${Math.random().toString(16).slice(2, 10)}`,
+    username: process.env.SIJAN_MQTT_USERNAME || undefined,
+    password: process.env.SIJAN_MQTT_PASSWORD || undefined,
     clean: true,
     connectTimeout: 10000,
     reconnectPeriod: 5000,
