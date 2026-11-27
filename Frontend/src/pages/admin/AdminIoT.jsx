@@ -1,83 +1,49 @@
-import { Filter, Share2, Radio, Wifi, WifiOff, AlertTriangle } from 'lucide-react';
-import { iotSummary, iotSensors } from '../../data/adminData';
+import { Activity, Droplets, Radio, Thermometer } from 'lucide-react';
+import useSijanTelemetry from '../../hooks/useSijanTelemetry';
 
-const statusStyles = {
-  Kritis: { badge: 'bg-brand-red text-white', border: 'border-red-200', banner: 'bg-red-50 text-brand-red', icon: WifiOff },
-  Peringatan: { badge: 'bg-yellow-400 text-gray-900', border: 'border-gray-100', banner: 'text-yellow-600', icon: AlertTriangle },
-  Daring: { badge: 'bg-emerald-500 text-white', border: 'border-gray-100', banner: 'text-emerald-600', icon: Wifi },
-};
+function Metric({ icon: Icon, label, value }) {
+  return (
+    <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+      <p className="flex items-center gap-1.5 text-xs text-gray-500"><Icon size={14} /> {label}</p>
+      <p className="mt-2 text-xl font-bold text-gray-900">{value}</p>
+    </div>
+  );
+}
 
 export default function AdminIoT() {
+  const { connected, deviceOnline, lastSeen, data } = useSijanTelemetry();
+
   return (
     <div>
-      <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Pemantauan Kesehatan IoT</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Status waktu nyata dari semua sensor lingkungan yang disebarkan.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1.5 text-xs font-medium bg-white border border-gray-200 px-3.5 py-2 rounded-lg text-gray-700 hover:bg-gray-50">
-            <Filter size={13} /> Saring
-          </button>
-          <button className="flex items-center gap-1.5 text-xs font-medium bg-brand-red hover:bg-red-700 text-white px-3.5 py-2 rounded-lg">
-            <Share2 size={13} /> Segarkan Tabel
-          </button>
-        </div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Pemantauan IoT SIJAN</h1>
+        <p className="mt-1 text-sm text-gray-500">Data langsung ESP32 dan sensor BME280 melalui MQTT.</p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {iotSummary.map((s) => (
-          <div
-            key={s.label}
-            className={`rounded-xl border p-4 ${s.highlight ? 'bg-red-50 border-red-100' : 'bg-white border-gray-100 shadow-sm'}`}
-          >
-            <p className="text-[11px] text-gray-400 uppercase tracking-wide">{s.label}</p>
-            <p className={`text-2xl font-extrabold mt-1 ${s.color || 'text-gray-900'}`}>{s.value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {iotSensors.map((sensor) => {
-          const style = statusStyles[sensor.status];
-          const StatusIcon = style.icon;
-          return (
-            <div key={sensor.id} className={`bg-white rounded-xl border ${style.border} shadow-sm p-4`}>
-              <div className="flex items-start justify-between mb-2">
-                <span className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-lg bg-gray-50 text-primary-700 flex items-center justify-center">
-                    <Radio size={14} />
-                  </span>
-                  <span>
-                    <p className="text-xs font-bold text-gray-900">{sensor.id}</p>
-                    <p className="text-[11px] text-gray-400">{sensor.type}</p>
-                  </span>
-                </span>
-                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${style.badge}`}>
-                  {sensor.status}
-                </span>
-              </div>
-
-              <p className={`text-xs flex items-center gap-1.5 mt-3 ${sensor.status === 'Daring' ? 'text-emerald-600' : style.banner}`}>
-                <StatusIcon size={12} /> {sensor.issue}
-              </p>
-
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-50">
-                <p className="text-[11px] text-gray-400">Detak Jantung Terakhir<br />{sensor.lastPing}</p>
-                <button className="text-xs text-primary-700 font-medium hover:underline shrink-0">Detail →</button>
-              </div>
+      <section className="max-w-3xl rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-700"><Radio size={19} /></span>
+            <div>
+              <h2 className="text-sm font-bold text-gray-900">{data?.device || 'esp32-sijan-bme-01'}</h2>
+              <p className="text-xs text-gray-500">BME280 • Telemetri MQTT</p>
             </div>
-          );
-        })}
-      </div>
+          </div>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${deviceOnline ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+            {deviceOnline ? 'Daring' : connected ? 'Menunggu data' : 'Broker terputus'}
+          </span>
+        </div>
 
-      <div className="flex justify-center mt-6">
-        <button className="text-sm font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 px-5 py-2 rounded-lg">
-          Muat Lebih Banyak Sensor
-        </button>
-      </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Metric icon={Thermometer} label="Suhu" value={data ? `${data.temperature.toFixed(1)} °C` : '--'} />
+          <Metric icon={Droplets} label="Kelembapan" value={data ? `${data.humidity.toFixed(1)} %` : '--'} />
+          <Metric icon={Activity} label="Tekanan udara" value={data ? `${data.pressure.toFixed(1)} hPa` : '--'} />
+        </div>
+
+        <p className="mt-4 border-t border-gray-100 pt-3 text-xs text-gray-500">
+          {lastSeen ? `Pembaruan terakhir: ${new Date(lastSeen).toLocaleString('id-ID')}` : 'Belum ada telemetri. Pastikan ESP32 menyala dan terhubung ke WiFi.'}
+        </p>
+      </section>
     </div>
   );
 }

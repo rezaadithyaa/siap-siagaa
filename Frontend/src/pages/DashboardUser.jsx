@@ -23,6 +23,7 @@ import AlertCard from '../components/AlertCard';
 import DisasterMap from '../components/DisasterMap';
 import { useAuth } from '../context/AuthContext';
 import { reportService } from '../services/reportService';
+import useSijanTelemetry from '../hooks/useSijanTelemetry';
 
 const fallbackAlerts = [
   {
@@ -51,6 +52,7 @@ const forecast = [
 
 export default function DashboardUser() {
   const { user } = useAuth();
+  const { deviceOnline, lastSeen, data: sensorData } = useSijanTelemetry();
   const [validatedReports, setValidatedReports] = useState([]);
   const [selectedReportPreview, setSelectedReportPreview] = useState(null);
 
@@ -118,28 +120,34 @@ export default function DashboardUser() {
 
             {/* Weather & Sensor Sensor Overview */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-semibold text-gray-800">Sensor SIJAN BME280</p>
+                <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${deviceOnline ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                  {deviceOnline ? 'Daring' : 'Menunggu data'}
+                </span>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-gray-400 flex items-center gap-1">
                     <Thermometer size={13} /> SUHU
                   </p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">29°C</p>
+                  <p className="text-lg font-bold text-gray-900 mt-1">{sensorData ? `${sensorData.temperature.toFixed(1)}°C` : '--'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 flex items-center gap-1">
                     <Droplets size={13} /> KELEMBAPAN
                   </p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">82%</p>
+                  <p className="text-lg font-bold text-gray-900 mt-1">{sensorData ? `${sensorData.humidity.toFixed(1)}%` : '--'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 flex items-center gap-1">
-                    <Activity size={13} /> Skala Richter (SR)
+                    <Activity size={13} /> TEKANAN UDARA
                   </p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">5.4 SR</p>
+                  <p className="text-lg font-bold text-gray-900 mt-1">{sensorData ? `${sensorData.pressure.toFixed(0)} hPa` : '--'}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                <p className="text-xs text-gray-500">Kondisi : Hujan Ringan</p>
+                <p className="text-xs text-gray-500">{lastSeen ? `Data diterima ${new Date(lastSeen).toLocaleTimeString('id-ID')}` : 'Belum menerima data perangkat'}</p>
                 <Link to="/prediksi-cuaca" className="text-xs text-primary-700 font-semibold hover:underline">
                   Detail Cuaca →
                 </Link>

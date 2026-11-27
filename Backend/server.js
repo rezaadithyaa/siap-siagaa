@@ -12,6 +12,8 @@ const reportRoutes = require('./routes/reportRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const { startNewsNotifier } = require('./services/newsNotifier');
+const { startSijanMqtt } = require('./services/sijanMqttService');
+const iotRoutes = require('./routes/iotRoutes');
 
 const app = express();
 
@@ -59,6 +61,7 @@ app.use('/api/contents', contentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/iot', iotRoutes);
 
 // ===============================
 // 404
@@ -103,4 +106,5 @@ app.listen(PORT, () => {
   console.log('');
 
   startNewsNotifier();
+  startSijanMqtt();
 });
